@@ -1,0 +1,17 @@
+24/08/2026
+
+microtask 1 - output, how, what understand
+Microtask 1: Coin/Object Detection and Counting (Recommended)
+ 
+Problem Statement:
+ 
+Detect and count the number of coins (or circular objects) in an image using classical computer vision techniques.
+
+
+ultrasonic dataset - a scan ,b scan, c scan.
+
+
+
+
+
+

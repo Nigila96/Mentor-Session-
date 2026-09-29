@@ -1,0 +1,151 @@
+OpenCV - documentation, parameters
+
+
+
+	
+import cv2
+import matplotlib.pyplot as plt
+import numpy as np
+ 
+# download the image
+# https://www.mathworks.com/help/images/peppers.png
+ 
+# Upload the image in your Files then read
+ 
+img = cv2.imread('/content/peppers.png')
+
+
+img = cv2.imread('/content/peppers.png')
+
+# Convert BGR to HSV
+img_hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+
+# Split the HSV image into H, S, V channels
+h, s, v = cv2.split(img_hsv)
+
+# Create a figure with subplots
+plt.figure(figsize=(12, 6))
+
+# Original RGB image (for comparison)
+plt.subplot(2, 2, 1)
+plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+plt.title('Original RGB Image')
+plt.axis('off')
+
+# Hue Channel
+plt.subplot(2, 2, 2)
+plt.imshow(h, cmap='hsv') # Hue is often visualized with an HSV colormap
+plt.title('Hue Channel')
+plt.axis('off')
+
+
+
+
+# Saturation Channel
+plt.subplot(2, 2, 3)
+plt.imshow(s, cmap='gray')
+plt.title('Saturation Channel')
+plt.axis('off')
+
+# Value Channel
+plt.subplot(2, 2, 4)
+plt.imshow(v, cmap='gray')
+plt.title('Value Channel')
+plt.axis('off')
+
+plt.tight_layout()
+plt.show()
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+def rgb_to_cmy(img_rgb):
+    """Convert RGB image to CMY."""
+    c = 1 - img_rgb[:, :, 0] / 255.0
+    m = 1 - img_rgb[:, :, 1] / 255.0
+    y = 1 - img_rgb[:, :, 2] / 255.0
+    return c, m, y
+
+def rgb_to_cmyk(img_rgb):
+    """Convert RGB image to CMYK."""
+    R = img_rgb[:, :, 0] / 255.0
+    G = img_rgb[:, :, 1] / 255.0
+    B = img_rgb[:, :, 2] / 255.0
+
+    K = 1 - np.max([R, G, B], axis=0)
+    denom = 1 - K + 1e-8  # prevent division by zero
+    C = (1 - R - K) / denom
+    M = (1 - G - K) / denom
+    Y = (1 - B - K) / denom
+
+    # Clamp between 0 and 1
+    C = np.clip(C, 0, 1)
+    M = np.clip(M, 0, 1)
+    Y = np.clip(Y, 0, 1)
+    K = np.clip(K, 0, 1)
+
+    return C, M, Y, K
+
+
+
+
+def show_channel(channel, title):
+    """Display a single channel."""
+    plt.imshow(channel, cmap='gray')
+    plt.title(title)
+    plt.axis('off')
+
+# Load the image
+img_bgr = cv2.imread('/content/peppers.png')
+img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+
+# Convert to CMY and CMYK
+C, M, Y = rgb_to_cmy(img_rgb)
+Ck, Mk, Yk, K = rgb_to_cmyk(img_rgb)
+
+# Plot CMY channels
+plt.figure(figsize=(12, 4))
+plt.subplot(1, 3, 1)
+show_channel(C, 'Cyan (C)')
+
+plt.subplot(1, 3, 2)
+show_channel(M, 'Magenta (M)')
+
+plt.subplot(1, 3, 3)
+show_channel(Y, 'Yellow (Y)')
+
+plt.suptitle('CMY Channels')
+plt.show()
+
+
+
+
+
+import cv2
+import numpy as np
+from skimage import io, color
+import matplotlib.pyplot as plt
+
+image = cv2.imread('/content/peppers.png')
+
+
+# Convert RGB image to L*a*b*
+# For scikit-image:
+lab_image = color.rgb2lab(image)
+
+# For OpenCV:
+# BGR is the default for cv2.imread, so convert BGR to RGB first
+if image.shape[-1] == 3: # Check if it's a color image
+    image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+else: # Grayscale image
+    image_rgb = cv2.cvtColor(image, cv2.COLOR_GRAY2RGB)
+lab_image_cv2 = cv2.cvtColor(image_rgb, cv2.COLOR_RGB2LAB)
+
+# Using scikit-image and matplotlib
+l_channel = lab_image[:,:,0]
+a_channel = lab_image[:,:,1]
+b_channel = lab_image[:,:,2]
+
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
